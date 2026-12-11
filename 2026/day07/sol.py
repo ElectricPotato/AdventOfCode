@@ -1,14 +1,42 @@
+from typing import List, Dict
+from location import *
+
+def parseDirective(line):
+    locationName, directive = line.split(" is ")
+    if "at" in directive:
+        #e.g. A is at 10606,13707
+        xStr, yStr = directive.lstrip("at ").split(",")
+        l = LocLit(int(xStr), int(yStr))
+    elif "from" in directive:
+        #e.g. B is +17,-161 from A
+        xy, startLoc = directive.split(" from ")
+        xStr, yStr = xy.split(",")
+        l = LocRel(int(xStr), int(yStr), startLoc)
+    elif "between" in directive:
+        #e.g. D is between E and B
+        a, b = directive.lstrip("between ").split(" and ")
+        l = LocBetween(a, b)
+    else:
+        assert False, "line not parsed"
+
+    return (locationName, l)
+
 def parseA(filename):
     with open(filename) as file:
         lines = file.readlines()
 
     lines = [line.replace("\n","") for line in lines]
 
-    return lines
+    locations: Dict[str, Location] = {}
 
-def partA(parsed):
+    for line in lines:
+        locationName, l = parseDirective(line)
+        locations[locationName] = l
 
-    return None
+    return locations
+
+def partA(locations: Dict[str, Location]):
+    return locations["SHOVEL"].getLoc(locations)
 
 def partB(parsed):
 
@@ -18,7 +46,7 @@ def main():
     parsedA_example = parseA("einput.txt")
     result = partA(parsedA_example)
     print(result)
-    assert result == None
+    assert result == (10185,13797)
 
     parsedA = parseA("input.txt")
     result = partA(parsedA)
