@@ -8,8 +8,8 @@ Coord = Tuple[int, int]
 
 from typing import List
 
-startChar = "S"
-goalChar  = "@"
+startChar = "@"
+goalChar  = "S"
 emptyChar = "."
 wallChar  = "#"
 directions = [(0, -1), (+1, 0), (0, +1), (-1, 0)]
