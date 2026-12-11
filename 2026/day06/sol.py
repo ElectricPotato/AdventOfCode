@@ -1,3 +1,8 @@
+from typing import List, Tuple
+
+Grid = List[List[int]]
+Coord = Tuple[int, int]
+
 def parseA(filename):
     with open(filename) as file:
         lines = file.readlines()
@@ -28,8 +33,7 @@ def findConnectedNodes(connections, sourceNode):
 
     return nodes
 
-def partA(connections):
-
+def connectionsToGrid(connections):
     #count connections to each node
     nodeConnectionN = {}
     for nodeA, nodeB in connections:
@@ -90,37 +94,120 @@ def partA(connections):
         scannedGrid += [nextLine]
         line = nextLine
 
-    #for line in scannedGrid:
+    return scannedGrid
+
+
+def partA(connections):
+    grid = connectionsToGrid(connections)
+    #for line in grid:
     #    print(line)
 
-    w, h = len(scannedGrid[0]), len(scannedGrid)
+    w, h = len(grid[0]), len(grid)
     x, y = w//2, h//2
-    middle = scannedGrid[y][x]
-    print(f"grid is {x}x{y}")
+    middle = grid[y][x]
+    #print(f"grid is {x}x{y}")
 
     return middle
 
-def partB(parsed):
+def findLight(lightIdx: int, grid: Grid) -> Coord:
+    result = []
+    w, h = len(grid[0]), len(grid)
+    for y in range(h):
+        for x in range(w):
+            if grid[y][x] == lightIdx:
+                return (x, y)
+            
+    assert False, "not found"
 
-    return None
+def sub(a: Coord, b: Coord):
+    return (a[0] - b[0], a[1] - b[1])
+
+def add(a: Coord, b: Coord):
+    return (a[0] + b[0], a[1] + b[1])
+
+def rotateFlip(a: Coord, rotIdx: int, flip: int) -> Coord:
+    if flip:
+        y, x = a
+    else:
+        x, y = a
+
+    return [
+        ( x,  y),
+        ( y, -x),
+        (-x, -y),
+        (-y,  x),
+    ][rotIdx]
+
+def partB(connections, lightIdxs, lightPositions, queryLightIdx):
+    grid = connectionsToGrid(connections)
+
+    lightGridPositions = \
+        [findLight(lightIdx, grid) for lightIdx in lightIdxs]
+    
+    queryLightGridPosition = findLight(queryLightIdx, grid)
+    
+    #use first light as offset
+    d1 = sub(lightPositions[1], lightPositions[0])
+    d2 = sub(lightPositions[2], lightPositions[0])
+
+    gridD1 = sub(lightGridPositions[1], lightGridPositions[0])
+    gridD2 = sub(lightGridPositions[2], lightGridPositions[0])
+    gridDQ  = sub(queryLightGridPosition, lightGridPositions[0])
+
+    #print(d1)
+    #print(d2)
+    #print("---")
+    #print(gridD1)
+    #print(gridD2)
+    #print(gridDQ)
+    #print("---")
+
+    #try all 8 posibilities
+    nCorrect = 0
+    for flip in range(2):
+        for rotIdx in range(4):
+            if d1 == rotateFlip(gridD1, rotIdx, flip > 0) and \
+               d2 == rotateFlip(gridD2, rotIdx, flip > 0):
+                dQ = rotateFlip(gridDQ, rotIdx, flip > 0)
+                queryLightPosition = add(dQ, lightPositions[0])
+                nCorrect += 1
+                #print(rotIdx, flip > 0)
+    
+    assert nCorrect == 1
+
+    return queryLightPosition
 
 def main():
+    print("part A example")
     parsedA_example = parseA("einput.txt")
     result = partA(parsedA_example)
     print(result)
     assert result == 6
 
+    print("part A")
     parsedA = parseA("input.txt")
     result = partA(parsedA)
     print(result)
     #assert result == 
 
-    #result = partB(parsedA_example)
-    #print(result)
-    #assert result == None
-    
-    #result = partB(parsedA)
-    #print(result)
+    print("part B example")
+    result = partB(
+        parsedA_example,
+        lightIdxs      = [1, 2, 3],
+        lightPositions = [(11, 20), (10, 22), (12, 20)],
+        queryLightIdx  = 7
+    )
+    print(result)
+    assert result == (12,22)
+
+    print("part B")
+    result = partB(
+        parsedA,
+        lightIdxs      = [1, 2, 3],
+        lightPositions = [(47, 30), (29, 59), (56, 35)],
+        queryLightIdx  = 2026
+    )
+    print(result)
     #assert result == 
 
     

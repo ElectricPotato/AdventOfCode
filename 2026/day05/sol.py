@@ -1,4 +1,5 @@
 from operations import *
+from typing import List
 
 def parseButton(button: str) -> Op:
     button = button[1:-1]
@@ -30,7 +31,7 @@ def parseA(filename):
     return buttons
 
 
-def partA(buttons: Op):
+def partA(buttons: List[Op]):
 
     #[1->9] [*6] [6] [*9] [oct] [3] [bksp] [0->9] [/2]
     #[9] [*9] [/2] [1->9] [oct] [bksp]
@@ -51,9 +52,34 @@ def partA(buttons: Op):
 
     return total
 
-def partB(parsed):
+def partB(buttons: List[Op]):
+    levels = [set()]
+    levels[0].add(0)
 
-    return None
+    levelIdx = 0
+    while True:
+        foundMore = False
+        for x in levels[levelIdx]:
+            for button in buttons:
+                newX = button.do(x)
+                if newX > 9999:
+                    continue
+
+                #if it does not appear in any previous levels, add it to the next level
+                if not any(newX in levels[i] for i in range(levelIdx + 1)):
+                    foundMore = True
+                    if levelIdx + 1 > len(levels) - 1:
+                        levels += [set()]
+                    levels[levelIdx + 1].add(newX)
+
+        if not foundMore:
+            break
+
+        levelIdx += 1
+
+    total = sum(sum(level) for level in levels)
+
+    return total
 
 def main():
     parsedA_example = parseA("einput.txt")
@@ -68,7 +94,7 @@ def main():
 
     result = partB(parsedA_example)
     print(result)
-    assert result == None
+    assert result == 35332647
     
     result = partB(parsedA)
     print(result)

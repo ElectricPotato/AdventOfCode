@@ -1,6 +1,7 @@
 from dataclasses import dataclass
 class Op:
-    ...
+    def do(self, acc):
+        return 0
 
 @dataclass
 class OpDigit(Op):

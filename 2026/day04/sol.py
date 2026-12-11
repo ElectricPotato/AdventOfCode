@@ -23,9 +23,8 @@ def minLengthRepeat(s):
 def partA(lines):
     return sum(minLengthRepeat(s) for s in lines)
 
-def partB(parsed):
-
-    return None
+def partB(lines):
+    return minLengthRepeat("".join(lines))
 
 def main():
     parsedA_example = parseA("einput.txt")
@@ -38,9 +37,10 @@ def main():
     print(result)
     #assert result == 
 
-    result = partB(parsedA_example)
+    parsedB_example = parseA("einputB.txt")
+    result = partB(parsedB_example)
     print(result)
-    assert result == None
+    assert result == 16
     
     result = partB(parsedA)
     print(result)
