@@ -6,9 +6,22 @@ def parseA(filename):
 
     return lines
 
-def partA(parsed):
+def minLengthRepeat(s):
+    for repeatLen in range(1, len(s) + 1):
+        found = True
+        for startIdx in range(repeatLen):
+            chars = [s[idx] for idx in range(startIdx, len(s), repeatLen) if s[idx] != "?"]
+            if any(c != chars[0] for c in chars):
+                #this repeatLen doesnt work
+                found = False
+                break
+        if found:
+            return repeatLen
 
-    return None
+    assert False
+
+def partA(lines):
+    return sum(minLengthRepeat(s) for s in lines)
 
 def partB(parsed):
 
@@ -18,7 +31,7 @@ def main():
     parsedA_example = parseA("einput.txt")
     result = partA(parsedA_example)
     print(result)
-    assert result == None
+    assert result == 16
 
     parsedA = parseA("input.txt")
     result = partA(parsedA)

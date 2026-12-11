@@ -1,33 +1,62 @@
-def parseA(filename):
-    with open(filename) as file:
-        lines = file.readlines()
+def parseA(filename=None, s=None):
 
-    lines = [line.replace("\n","") for line in lines]
+    if filename is not None:
+        with open(filename) as file:
+            lines = file.readlines()
 
-    return lines
+        lines = [line.replace("\n","") for line in lines]
+        s = lines[0]
 
-def partA(parsed):
+    letterOrder = "roygbv"
+    return [letterOrder.index(c) for c in s]
 
-    return None
+def partA(waypoints):
+    distance = 0
+    for waypoint in waypoints:
+        d = (waypoint - distance % 6 )
+        if d <= 0: d += 6
+        distance += d
+    return distance
 
 def partB(parsed):
+    reordered = list(parsed)
+    reordered.sort(reverse=True)
 
-    return None
+    #move 0s to the front
+    zeros = reordered.count(0)
+    for i in range(zeros): reordered.remove(0)
+    reordered = [0] * zeros + reordered
+
+    return partA(reordered)
 
 def main():
-    parsedA_example = parseA("einput.txt")
-    result = partA(parsedA_example)
-    print(result)
-    assert result == None
+    testCases = [
+        ("roygbv", 11),
+        ("vbgyor", 30),
+        ("vvvvvv", 35),
+    ]
+    for testIn, testOut in testCases:
+        parsedA_example = parseA(s=testIn)
+        result = partA(parsedA_example)
+        print(result, testOut)
+        assert result == testOut
 
-    parsedA = parseA("input.txt")
+    parsedA = parseA(filename="input.txt")
     result = partA(parsedA)
     print(result)
     #assert result == 
 
-    result = partB(parsedA_example)
-    print(result)
-    assert result == None
+    testCases = [
+        ("rybryb", 32),
+        ("vrvbvg", 33),
+        ("roygbvroygbvroygbv", 103),
+    ]
+
+    for testIn, testOut in testCases:
+        parsedA_example = parseA(s=testIn)
+        result = partB(parsedA_example)
+        print(result, testOut)
+        assert result == testOut
     
     result = partB(parsedA)
     print(result)
